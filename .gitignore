@@ -1,0 +1,34 @@
+# Local secrets and environment files
+.env*
+*password*
+*credential*
+*secret*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+credentials/
+secrets/
+
+# Python environment and generated files
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Private/runtime data
+*.db
+*.sqlite*
+*.sql
+*.sql.*
+*.dump
+*.bak
+uploads/
+static/uploads/
+instance/
+
+# Host-specific systemd unit
+/art-app.service
+
+# Local backup copies
+*_Backup.*

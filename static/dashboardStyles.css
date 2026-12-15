@@ -1,0 +1,309 @@
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: white;
+    color: #3f8e86;
+    font-family: "Bricolage Grotesque", sans-serif;
+    margin: 0;
+    padding: 20px;
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+h2 {
+    text-align: center;
+    font-size: clamp(2rem, 6vw, 3rem);
+    margin-top: 10px;
+    margin-bottom: 20px;
+    font-family: "Paytone One", sans-serif;
+    color: #3f8e86;
+    letter-spacing: 0.05em;
+}
+
+.filter-container {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+select {
+    padding: 0.9rem 1rem;
+    border-radius: 12px;
+    border: 2px solid white;
+    background: #fa97f1;
+    color: white;
+    font-family: inherit;
+    font-size: 1rem;
+    outline: none;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+select:focus {
+    border-color: #effbf2;
+    box-shadow: 0 0 0 4px rgba(152, 255, 176, 0.18);
+    transform: translateY(-1px);
+}
+
+/* Responsive Grid for Cards */
+.subscribers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Individual Subscriber Card */
+.card {
+    background: #fa97f1;
+    color: white;
+    padding: 1.5rem;
+    border-radius: 18px;
+    border: 1px solid rgba(152, 255, 176, 0.25);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(6px);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: all 0.3s ease;
+    height: 100%; /* Forces the card to expand to the full height of the grid row */
+}
+
+.card-header {
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.card-header h3 {
+    margin: 0;
+    font-size: 1.4rem;
+    color: white;
+    font-weight: 700;
+}
+
+.card-header small {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.85rem;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.data-row {
+    display: flex;
+    flex-direction: column;
+}
+
+.data-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 700;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    margin-bottom: 2px;
+}
+
+.data-value {
+    font-size: 1rem;
+}
+
+/* Button Styling */
+.btn {
+    border: 0;
+    border-radius: 999px;
+    padding: 0.75rem 1rem;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    display: inline-block;
+    text-align: center;
+    text-decoration: none;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+    filter: brightness(1.05);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn.active { 
+    background: linear-gradient(135deg, #fa97f1, #e988e1) !important; 
+    color: white !important; 
+    border-color: transparent !important;
+}
+
+.btn-action {
+    background: #3a6daf;
+    color: white;
+}
+
+.btn-delete {
+    background: transparent;
+    color: white;
+    border: 2px solid white;
+}
+
+.btn-delete:hover {
+    background: #fd967e;
+    border-color: #fd967e;
+    color: white;
+}
+
+/* Status Toggles */
+.toggle-form { display: inline; }
+.btn-status-yes { 
+    background: #e2f338; 
+    color: #3f8e86; 
+    border-radius: 999px; 
+    border: none; 
+    padding: 6px 14px; 
+    font-weight: bold; 
+    cursor: pointer; 
+    font-size: 0.85rem; 
+}
+.btn-status-no { 
+    background: transparent; 
+    color: white; 
+    border-radius: 999px; 
+    border: 2px solid white; 
+    padding: 4px 12px; 
+    font-weight: bold; 
+    cursor: pointer; 
+    font-size: 0.85rem; 
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: auto; /* Pushes the actions to the very bottom of the card */
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255,255,255,0.3);
+}
+
+
+
+/* Default state for list-row */
+.list-row {
+    display: none;
+    cursor: pointer; 
+    padding: 0.9rem 1rem; 
+    border-radius: 12px; 
+    margin-top: 0.75rem; 
+    background: #fa97f1; 
+    color: white;
+    border: 1px solid rgba(152, 255, 176, 0.25);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.list-row-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.list-name {
+    flex: 1;
+    font-weight: 700;
+}
+
+.list-address {
+    flex: 2;
+    overflow: hidden;
+    overflow: visible;
+}
+
+.list-status {
+    flex: 0 0 90px;
+    text-align: right;
+}
+
+/* List view: hide card and show compact rows */
+.list-view .subscribers-grid { display: block; max-width: 1100px; margin: 0 auto; }
+.list-view .subscriber { margin-bottom: 0.5rem; }
+.list-view .card { display: none; }
+.list-view .list-row { display: block; }
+
+@media (max-width: 600px) {
+    .subscribers-grid {
+        grid-template-columns: 1fr;
+    }
+    body {
+        padding: 10px;
+    }
+    .list-name {
+        font-size: 0.85rem;
+    }
+    .list-address {
+        white-space: normal;
+        overflow: visible;
+        font-size: 0.9rem;
+    }
+    .list-status {
+        font-size: 0.85rem;
+        flex: 0 0 70px;
+    }
+}
+
+/* List view: hide card and show compact rows */
+.list-view .subscribers-grid { display: block; max-width: 1100px; margin: 0 auto; }
+.list-view .subscriber { margin-bottom: 0.5rem; }
+.list-view .card { display: none; }
+.list-view .list-row { display: block; }
+
+/* Ensure card/grid layout applies when NOT in list view */
+body:not(.list-view):not(.single-view) .subscribers-grid { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); 
+    gap: 1.5rem; 
+    align-items: stretch; /* Allows grid items (subscribers) to stretch to the tallest in the row */
+}
+
+/* Single-subscriber view */
+.single-view .subscribers-grid { 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    padding-top: 2rem;
+}
+.single-view .subscribers-grid > .subscriber { display: none; }
+.single-view .subscribers-grid > .subscriber.active-single { 
+    display: block; 
+    width: 100%;
+    max-width: 650px;
+}
+
+/* Scale up content inside the active single card */
+.single-view .card {
+    padding: 2.5rem;
+    gap: 1.25rem;
+}
+.single-view .card-header {
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+}
+.single-view .card-header h3 {
+    font-size: 2rem;
+}
+.single-view .card-header small {
+    font-size: 1rem;
+}
+.single-view .data-label {
+    font-size: 0.9rem;
+}
+.single-view .data-value {
+    font-size: 1.2rem;
+}
+.single-view .btn-status-yes, .single-view .btn-status-no {
+    padding: 8px 18px;
+    font-size: 1rem;
+}

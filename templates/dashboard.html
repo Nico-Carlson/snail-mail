@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <link rel="icon" href="/static/favicon.png" type="image/png"/>
+    <link rel="shortcut icon" href="/static/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/favicon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,700&family=Paytone+One&display=swap" rel="stylesheet" />
+
+    <title>Subscriber Dashboard</title>
+    
+    <!-- Link to the external CSS file -->
+    <link rel="stylesheet" href="static/dashboardStyles.css?v=1">
+</head>
+<body>
+
+    <div class="header-controls" style="max-width:1200px;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;">
+        <h2 style="margin:0;">Subscriber List</h2>
+    </div>
+
+    <div style="display:flex;gap:0.75rem;align-items:center;justify-content:center;margin-bottom:1rem;">
+        <div style="display:flex;gap:0.5rem;background:rgba(0,0,0,0.03);padding:6px;border-radius:999px;">
+            <button id="btn-card" class="btn" style="background:transparent;color:#fa97f1;border:2px solid #fa97f1;">Card View</button>
+            <button id="btn-list" class="btn" style="background:transparent;color:#fa97f1;border:2px solid #fa97f1;">List View</button>
+        </div>
+    </div>
+
+    <div class="filter-container">
+        <form method="GET" action="/dashboard">
+            <select name="month" id="month" onchange="this.form.submit()">
+                {% if not months %}
+                    <option value="">No data yet</option>
+                {% endif %}
+                
+                {% for m in months %}
+                    <option value="{{ m.value }}" {% if m.value == selected_month %}selected{% endif %}>
+                        {{ m.label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <div id="total-wrapper" style="display: flex; flex-direction: column; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;">
+    <!-- This inner div keeps the text and number on the same row -->
+    <div style="font-weight:700; color: #3f8e86; font-size:1.5rem;">
+        Total: <span id="subscriber-count">{{ subscribers|length }}</span>
+    </div>
+</div>
+
+    <div id="subscribers-wrap">
+    <div class="subscribers-grid" id="subscribers-grid">
+        {% if not subscribers %}
+            <div style="grid-column: 1 / -1; background: #fa97f1; padding: 2rem; border-radius: 18px; color: white; text-align: center; border: 1px solid rgba(152, 255, 176, 0.25);">
+                No subscribers for this month yet.
+            </div>
+        {% endif %}
+
+        {% for sub in subscribers %}
+        <div class="subscriber" data-id="{{ sub['id'] }}">
+            <div class="card">
+                <div class="card-header">
+                    <h3>{{ sub['first_name'] }} {{ sub['last_name'] }}</h3>
+                    <small>Date: {{ sub['timestamp'][:10] }}</small>
+                </div>
+
+                <div class="data-row">
+                    <span class="data-label">Contact Info</span>
+                    <span class="data-value">{{ sub['contact'] }}</span>
+                </div>
+
+                <div class="data-row">
+                    <span class="data-label">Mailing Address</span>
+                    <span class="data-value">{{ sub['address'] }}</span>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem;">
+                    <div class="data-row">
+                        <span class="data-label">Venmo Paid</span>
+                        <form action="/toggle_paid/{{ sub['id'] }}" method="POST" class="toggle-form">
+                            {% if sub['venmo_paid'] %}
+                                <button type="submit" class="btn-status-yes">✓ Paid</button>
+                            {% else %}
+                                <button type="submit" class="btn-status-no">✕ Unpaid</button>
+                            {% endif %}
+                        </form>
+                    </div>
+
+                    <div class="data-row" style="align-items: flex-end;">
+                        <span class="data-label">Reminder</span>
+                        <form action="/toggle_reminder/{{ sub['id'] }}" method="POST" class="toggle-form">
+                            {% if sub['monthly_reminder'] %}
+                                <button type="submit" class="btn-status-yes">Yes</button>
+                            {% else %}
+                                <button type="submit" class="btn-status-no">No</button>
+                            {% endif %}
+                        </form>
+                    </div>
+
+                    <div class="data-row">
+                        <span class="data-label">Done?</span>
+                        <form action="/toggle_done/{{ sub['id'] }}" method="POST" class="toggle-form">
+                            {% if sub['person_done'] %}
+                                <button type="submit" class="btn-status-yes">✓</button>
+                            {% else %}
+                                <button type="submit" class="btn-status-no">✕</button>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <a href="/edit/{{ sub['id'] }}" class="btn btn-action" style="flex: 2;">Edit</a>
+                    
+                    <form action="/delete/{{ sub['id'] }}" method="POST" style="flex: 1; display: flex;" onsubmit="return confirm('Delete this subscriber permanently?');">
+                        <button type="submit" class="btn btn-delete" style="width: 100%;">Delete</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- List-row: shown only in List View -->
+            <div class="list-row">
+                <div class="list-row-content">
+                    <div class="list-name">{{ sub['first_name'] }} {{ sub['last_name'] }}</div>
+                    <div class="list-address">{{ sub['address'] }}</div>
+                    <div class="list-status">
+                        {% if sub['venmo_paid'] %}
+                            <span style="color:#e2f338;font-weight:700;">Paid</span>
+                        {% else %}
+                            <span style="color:white;font-weight:700;">Unpaid</span>
+                        {% endif %}
+                    </div>
+                    <div class="list-done">
+                        <span class="data-label">Done?</br></span>
+                        <form action="/toggle_done/{{ sub['id'] }}" method="POST" class="toggle-form">
+                            {% if sub['person_done'] %}
+                                <button type="submit" class="btn-status-yes">✓</button>
+                            {% else %}
+                                <button type="submit" class="btn-status-no">✕</button>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    </div>
+
+<script>
+(function(){
+    function setView(mode){
+        localStorage.setItem('viewMode', mode);
+        document.body.classList.toggle('list-view', mode === 'list');
+        document.getElementById('btn-card').classList.toggle('active', mode === 'card');
+        document.getElementById('btn-list').classList.toggle('active', mode === 'list');
+        
+        // Reset single-view state when main toggle buttons are used
+        document.body.classList.remove('single-view');
+        document.querySelectorAll('.subscriber').forEach(s => s.classList.remove('active-single'));
+        var backBtn = document.getElementById('btn-back-single');
+        if (backBtn) backBtn.remove();
+    }
+
+    document.addEventListener('DOMContentLoaded', function(){
+        var btnCard = document.getElementById('btn-card');
+        var btnList = document.getElementById('btn-list');
+
+        // Determine initial view: URL param overrides localStorage
+        var params = new URLSearchParams(window.location.search);
+        var forced = params.get('view'); 
+        var saved = forced || localStorage.getItem('viewMode') || 'card';
+        setView(saved);
+
+        btnCard.addEventListener('click', function(){ setView('card'); });
+        btnList.addEventListener('click', function(){ setView('list'); });
+
+        // When in list view, clicking a row shows that subscriber's card only (enlarged and centered)
+        document.querySelectorAll('.list-row').forEach(function(row){
+            row.addEventListener('click', function(event){
+                if (event.target.closest('button, a, form, input, select, textarea, label')) return;
+                var sub = row.closest('.subscriber');
+                if(!sub) return;
+                
+                document.querySelectorAll('.subscriber').forEach(function(s){ s.classList.remove('active-single'); });
+                sub.classList.add('active-single');
+                
+                document.body.classList.remove('list-view');
+                document.body.classList.add('single-view');
+
+                // Add a back button to return to list view (if not present)
+                if(!document.getElementById('btn-back-single')){
+                    var back = document.createElement('button');
+                    back.id = 'btn-back-single';
+                    back.className = 'btn';
+                    back.textContent = 'Back to List';
+                    back.style.marginLeft = '0.5rem';
+                    back.style.border = '2px solid #fa97f1';
+                    back.style.background = 'transparent';
+                    back.style.color = '#fa97f1';
+                    back.addEventListener('click', function(){
+                        document.body.classList.remove('single-view');
+                        document.querySelectorAll('.subscriber').forEach(function(s){ s.classList.remove('active-single'); });
+                        setView('list');
+                        back.remove();
+                    });
+                    var headerRight = document.getElementById('total-wrapper');
+                    if(headerRight) headerRight.appendChild(back);
+                }
+            });
+        });
+    });
+})();
+</script>
+
+</body>
+</html>
