@@ -1,16 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <!-- fonts -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-<!-- Existing Fonts -->
-<link href="https://fonts.googleapis.com/css?family=Cinzel|Fauna+One" rel="stylesheet" />
-<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet" />
-
-<!-- New Canva-Equivalent Fonts -->
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Paytone+One&display=swap" rel="stylesheet">
+    <meta charset="UTF-8" />
+    <meta name="description" content="Cait Makes: art, graphic design, hand lettering, and monthly snail mail by Caitlyn Carlson." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Paytone+One&display=swap" rel="stylesheet" />
 
     <!-- favicon and touch icons -->
     <link rel="icon" href="/static/favicon.png" type="image/png"/>
@@ -18,25 +13,23 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/static/favicon.png">
 
     <!-- css sheets -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <link rel="stylesheet" href="/static/styles.css?v=6" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/static/styles.css?v=7" />
 
     <title>Cait Makes</title>
   </head>
 
   <body>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-
     <div id="wrapper">
       <div class="hero">
         <!--header-->
-        <img id="logo" src="static/CaitMakesLogo.png" alt="Cait Makes logo" />
+        <img id="logo" src="/static/CaitMakesLogo.png" alt="Cait Makes logo" width="428" height="430" decoding="async" />
         <header><h1 id="mainheading">CAIT MAKES</h1></header>
           <h2 id="subheading">A space for art by Caitlyn Carlson</h2>
 
           <h3 class="caption"> Graphic design, hand lettering, linocut printmaking, & more!</h3>
 
-          <img id = "leaves" src="static/images/headerHero.png" type="image/png" />
+          <img id="leaves" src="/static/images/headerHero.png" alt="" width="1920" height="1080" fetchpriority="high" decoding="async" />
 
         
       </div>
@@ -47,15 +40,15 @@
           Welcome to my corner of the Internet, where curiosity leads, 
           creativity follows, and every day offers something worth noticing.
         </p>
-        <img id="portrait" src="static/images/CaitPortrait.jpg" alt="Caitlyn smiling with flowers" />
+        <img id="portrait" src="/static/images/CaitPortrait.jpg" alt="Caitlyn smiling with flowers" width="3045" height="3278" loading="lazy" decoding="async" />
       </div>
 
       <video id="flowersSide" autoplay muted loop playsinline>
-        <source src="static/images/Flowers2.mp4" type="video/mp4" />
+        <source src="/static/images/Flowers2.mp4" type="video/mp4" />
       </video>
       
       <div class="snail-mail-description">
-        <img id="stamps" src="static/images/stampSnailMail.png" alt="A collection of hand-carved stamps" />
+        <img id="stamps" src="/static/images/stampSnailMail.png" alt="A collection of hand-carved stamps" width="925" height="925" loading="lazy" decoding="async" />
         <p>
           Every month, I make a new piece of art and send it out to everyone who joins the snail mail club! These mainly feature
           a stamp designed and carved by me and sometimes other fun things like a sticker! If you want to receive a piece of mail from me, sign up for
@@ -70,21 +63,21 @@
         <form action="/" method="POST">
         <div class="modern-form-row">
             <div class="modern-form-group">
-                <label>First Name</label>
-                <input type="text" name="first_name" required>
+                <label for="first_name">First Name</label>
+                <input id="first_name" type="text" name="first_name" autocomplete="given-name" maxlength="100" required>
             </div>
             <div class="modern-form-group">
-                <label>Last Name</label>
-                <input type="text" name="last_name" required>
+                <label for="last_name">Last Name</label>
+                <input id="last_name" type="text" name="last_name" autocomplete="family-name" maxlength="100" required>
             </div>
         </div>
         <div class="modern-form-group" style="margin-bottom: 15px;">
-            <label>Contact Info (Email or Phone)</label>
-            <input type="text" name="contact" required>
+            <label for="contact">Contact Info (Email or Phone)</label>
+            <input id="contact" type="text" name="contact" maxlength="254" required>
         </div>
         <div class="modern-form-group">
-            <label>Mailing Address</label>
-            <textarea name="address" rows="3" required></textarea>
+            <label for="address">Mailing Address</label>
+            <textarea id="address" name="address" rows="3" maxlength="1000" autocomplete="street-address" required></textarea>
         </div>
         <div class="modern-form-group reminder-toggle">
           <label class="checkbox-label">
@@ -93,19 +86,21 @@
           </label>
         </div>
 
+        <input type="hidden" name="form_token" value="{{ form_token }}">
         <div style="position: absolute; left: -9999px; top: -9999px;" aria-hidden="true">
-            <label for="website">website</label>
+            <label for="site_url_99">Leave this field empty</label>
             <input type="text" id="site_url_99" name="site_url_99" tabindex="-1" autocomplete="off">
         </div>
  
         <button type="submit">Join the List</button>
     </form>
-        
-        <div class="signup-thankyou" style="display:none;margin-top:1rem;padding:1rem;border-radius:12px;text-align:center;">
+        <p class="signup-error" role="alert" aria-live="polite" {{ 'hidden' if not form_error|default('') }}>{{ form_error|default('') }}</p>
+
+        <div class="signup-thankyou" style="display:{{ 'block' if signup_success|default(false) else 'none' }};margin-top:1rem;padding:1rem;border-radius:12px;text-align:center;">
           <h3>Thanks — you're on the list!</h3>
           <p>I'll mail you some snail mail soon. Make sure to venmo $5 to ccarlson1197 (:</p>
           <div class="venmo-block" style="margin-top:0.75rem;">
-            <img class="venmo-qr" src="/static/images/venmo.PNG" alt="Venmo QR code" style="max-width:180px;width:40%;height:auto;border-radius:8px;border:1px solid rgba(0,0,0,0.06);" />
+            <img class="venmo-qr" src="/static/images/venmo.PNG" alt="Venmo QR code" width="620" height="620" loading="lazy" decoding="async" style="max-width:180px;width:40%;height:auto;border-radius:8px;border:1px solid rgba(0,0,0,0.06);" />
             <div style="margin-top:0.5rem;font-size:0.95rem;"><a href="https://venmo.com/ccarlson1197" target="_blank" rel="noopener noreferrer">Pay here!</a></div>
           </div>
         </div>
@@ -125,25 +120,35 @@
           } catch (e) {}
           const form = document.querySelector('.snail-mail-signup form');
           const thankEl = document.querySelector('.snail-mail-signup .signup-thankyou');
+          const errorEl = document.querySelector('.snail-mail-signup .signup-error');
           if (!form) return;
-          if (thankEl) thankEl.style.display = 'none';
 
           form.addEventListener('submit', function (e) {
             e.preventDefault();
             const submitBtn = form.querySelector('button[type="submit"]');
-            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending...'; }
+            if (errorEl) { errorEl.hidden = true; errorEl.textContent = ''; }
 
             const formData = new FormData(form);
-            // send to server in background but do not follow redirects or navigate
             fetch(form.action || window.location.pathname, {
               method: (form.method || 'POST').toUpperCase(),
               body: formData,
-              credentials: 'same-origin'
-            }).catch(function(){}).finally(function(){
-              // hide the form and reveal the inline thank-you block
+              credentials: 'same-origin',
+              headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            }).then(function (response) {
+              if (!response.ok) throw new Error('Signup rejected');
               form.style.display = 'none';
-              if (thankEl) { thankEl.style.display = 'block'; thankEl.scrollIntoView({behavior:'smooth'}); }
-              try { window.__signupHandled = true; } catch(e){}
+              if (thankEl) { thankEl.style.display = 'block'; thankEl.scrollIntoView({ behavior: 'smooth' }); }
+            }).catch(function () {
+              if (errorEl) {
+                errorEl.textContent = 'We could not submit your signup. Please check your connection and try again.';
+                errorEl.hidden = false;
+              }
+            }).finally(function () {
+              if (submitBtn && form.style.display !== 'none') {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Join the List';
+              }
             });
           });
         });
@@ -156,20 +161,20 @@
           <p>Scroll to see more!</p>
           
           <div class="horizontal-gallery">
-              <img src="/static/images/image0.jpeg" alt="Artwork 1" class="gallery-img">
-              <img src="/static/images/image1.jpeg" alt="Artwork 2" class="gallery-img">
-              <img src="/static/images/image2.jpeg" alt="Artwork 3" class="gallery-img">
-              <img src="/static/images/image3.jpeg" alt="Artwork 4" class="gallery-img">
-              <img src="/static/images/image4.jpeg" alt="Artwork 5" class="gallery-img">
-              <img src="/static/images/image1.png" alt="Artwork 6" class="gallery-img">
-              <img src="/static/images/image2.png" alt="Artwork 6" class="gallery-img">
-              <img src="/static/images/image3.jpeg" alt="Artwork 6" class="gallery-img">
-              <img src="/static/images/image4.jpeg" alt="Artwork 6" class="gallery-img">
-              <img src="/static/images/image5.jpeg" alt="Artwork 6" class="gallery-img">
-              <img src="/static/images/image6.jpeg" alt="Artwork 6" class="gallery-img">
-              <img src="/static/images/image7.jpeg" alt="Artwork 6" class="gallery-img">
-              <img src="/static/images/ValleyCollective.jpeg" alt="Artwork 6" class="gallery-img">
-              <img src="/static/images/ValleyCollective2.jpeg" alt="Artwork 6" class="gallery-img">
+                    <img src="/static/images/image0.jpeg" alt="Linocut artwork" class="gallery-img" loading="lazy" decoding="async">
+                    <img src="/static/images/image1.jpeg" alt="Artwork 2" class="gallery-img" loading="lazy" decoding="async">
+                    <img src="/static/images/image2.jpeg" alt="Artwork 3" class="gallery-img" loading="lazy" decoding="async">
+                    <img src="/static/images/image3.jpeg" alt="Artwork 4" class="gallery-img" loading="lazy" decoding="async">
+                    <img src="/static/images/image4.jpeg" alt="Artwork 5" class="gallery-img" loading="lazy" decoding="async">
+                    <img src="/static/images/image1.png" alt="Artwork 6" class="gallery-img" loading="lazy" decoding="async">
+                    <img src="/static/images/image2.png" alt="Artwork 7" class="gallery-img" loading="lazy" decoding="async">
+                    <img src="/static/images/image3.jpeg" alt="Artwork 8" class="gallery-img" loading="lazy" decoding="async">
+                    <img src="/static/images/image4.jpeg" alt="Artwork 9" class="gallery-img" loading="lazy" decoding="async">
+                    <img src="/static/images/image5.jpeg" alt="Artwork 10" class="gallery-img" loading="lazy" decoding="async">
+                    <img src="/static/images/image6.jpeg" alt="Artwork 11" class="gallery-img" loading="lazy" decoding="async">
+                    <img src="/static/images/image7.jpeg" alt="Artwork 12" class="gallery-img" loading="lazy" decoding="async">
+                    <img src="/static/images/ValleyCollective.jpeg" alt="Artwork 13" class="gallery-img" loading="lazy" decoding="async">
+                    <img src="/static/images/ValleyCollective2.jpeg" alt="Artwork 14" class="gallery-img" loading="lazy" decoding="async">
 
           </div>
       </div>
@@ -177,7 +182,7 @@
 
       <!-- socials -->
       <div class="socials-wrapper">
-        <img id="bottom-banner" src="static/images/headerHero.png" alt="Bottom Banner" />
+        <img id="bottom-banner" src="/static/images/headerHero.png" alt="Bottom Banner" width="1920" height="1080" loading="lazy" decoding="async" />
         
         <div class="socials">
           <h2>Follow me on Instagram!</h2>
