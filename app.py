@@ -1,10 +1,30 @@
-from flask import Flask, render_template, request, Response, redirect, url_for, send_from_directory
+from collections import defaultdict, deque
+from threading import Lock
+from time import time
+import hmac
 import os
+import secrets
 import sqlite3
 from datetime import datetime
+from itsdangerous import BadSignature, URLSafeTimedSerializer
+from flask import Flask, render_template, request, Response, redirect, url_for, send_from_directory
 
 app = Flask(__name__)
 DB_NAME = 'subscriptions.db'
+app.config['SECRET_KEY'] = os.environ.get('FLASK_SECRET_KEY') or secrets.token_urlsafe(32)
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024
+
+ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME')
+ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD')
+FORM_TOKEN_MAX_AGE = 2 * 60 * 60
+FORM_MIN_AGE = 3
+SUBMISSION_LIMIT = 5
+SUBMISSION_WINDOW = 60 * 60
+
+form_token_serializer = URLSafeTimedSerializer(app.config['SECRET_KEY'], salt='signup-form')
+submission_lock = Lock()
+submission_attempts = defaultdict(deque)
+used_form_tokens = {}
 
 @app.after_request
 def add_security_headers(response):
@@ -55,34 +75,98 @@ def favicon():
     # fallback to the PNG we already use in the head
     return send_from_directory(static_img_dir, 'CaitMakesLogo.png')
 
+
+def create_form_token():
+    return form_token_serializer.dumps({
+        'issued_at': int(time()),
+        'nonce': secrets.token_urlsafe(16),
+    })
+
+
+def allow_submission(token, remote_addr):
+    try:
+        payload = form_token_serializer.loads(token, max_age=FORM_TOKEN_MAX_AGE)
+    except BadSignature:
+        return False, 'invalid'
+
+    now = time()
+    if (
+        not isinstance(payload, dict)
+        or not isinstance(payload.get('issued_at'), int)
+        or not isinstance(payload.get('nonce'), str)
+        or now - payload['issued_at'] < FORM_MIN_AGE
+    ):
+        return False, 'invalid'
+
+    with submission_lock:
+        expired_tokens = [
+            nonce for nonce, timestamp in used_form_tokens.items()
+            if now - timestamp > FORM_TOKEN_MAX_AGE
+        ]
+        for nonce in expired_tokens:
+            del used_form_tokens[nonce]
+
+        if payload['nonce'] in used_form_tokens:
+            return False, 'invalid'
+        used_form_tokens[payload['nonce']] = now
+
+        attempts = submission_attempts[remote_addr]
+        while attempts and now - attempts[0] > SUBMISSION_WINDOW:
+            attempts.popleft()
+        if len(attempts) >= SUBMISSION_LIMIT:
+            return False, 'rate_limited'
+
+        attempts.append(now)
+    return True, None
+
+
+def signup_error(message, status):
+    return render_template(
+        'index.html',
+        form_token=create_form_token(),
+        form_error=message,
+    ), status
+
+
 @app.route('/', methods=['GET', 'POST'])
 def index():
     if request.method == 'POST':
-        print("\n--- NEW FORM SUBMISSION ---", flush=True)
+        if request.form.get('site_url_99', '').strip():
+            return '', 204
 
-        # Check the honeypot field
-        honeypot = request.form.get('site_url_99')
-        if honeypot:
-            print(f"❌ BLOCKED BY HONEYPOT: Field secretly contained '{honeypot}'", flush=True)
-            return redirect(url_for('index'))
+        token = request.form.get('form_token', '')
+        allowed, reason = allow_submission(token, request.remote_addr or 'unknown')
+        if not allowed:
+            if reason == 'rate_limited':
+                return signup_error('Too many signup attempts. Please try again later.', 429)
+            return signup_error('Please reload the page and submit the form again.', 400)
 
-        # Retrieve data from the form
-        first_name = request.form['first_name']
-        last_name = request.form['last_name']
-        contact = request.form['contact']
-        address = request.form['address']
+        first_name = request.form.get('first_name', '').strip()
+        last_name = request.form.get('last_name', '').strip()
+        contact = request.form.get('contact', '').strip()
+        address = request.form.get('address', '').strip()
+        field_limits = {
+            'first_name': 100,
+            'last_name': 100,
+            'contact': 254,
+            'address': 1000,
+        }
+        fields = {
+            'first_name': first_name,
+            'last_name': last_name,
+            'contact': contact,
+            'address': address,
+        }
+        if any(not value or len(value) > field_limits[name] for name, value in fields.items()):
+            return signup_error('Please complete each field using the allowed length.', 400)
+
         monthly_reminder = 1 if request.form.get('monthly_reminder') else 0
 
-        # 2. Check for spam keywords and URLs in the address field
         spam_keywords = ['http://', 'https://', 'seo', 'www.']
         address_lower = address.lower()
         if any(keyword in address_lower for keyword in spam_keywords):
-            print(f"❌ BLOCKED BY SPAM FILTER: Address contained a banned word. Address: {address}")
-            return redirect(url_for('index'))
+            return '', 204
 
-        print("✅ SUCCESS: Submission passed all filters. Inserting into database...", flush=True)
-
-        # Insert data into the database
         conn = sqlite3.connect(DB_NAME)
         c = conn.cursor()
         c.execute('''INSERT INTO subscribers (first_name, last_name, contact, address, monthly_reminder) 
@@ -90,21 +174,23 @@ def index():
         conn.commit()
         conn.close()
 
-        # Success message displayed after submission
-        return """
-        <div style="font-family: Arial, sans-serif; text-align: center; padding: 20px;">
-            <h2 style="color: #4CAF50;">Thank You!</h2>
-            <p>Please make sure to send $5 via Venmo to <strong>@ccarlson1197</strong>.</p>
-        </div>
-        """
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return '', 204
+        return render_template('index.html', signup_success=True, form_token=create_form_token())
     
-    # Render the HTML form for GET requests
-    return render_template('index.html')
+    return render_template('index.html', form_token=create_form_token())
 
 
 def check_auth(username, password):
-    """Check if a username/password combination is valid."""
-    return username == 'ccarlson' and password == 'vikings1197!'
+    """Check credentials configured through the environment."""
+    return bool(
+        ADMIN_USERNAME
+        and ADMIN_PASSWORD
+        and username
+        and password
+        and hmac.compare_digest(username, ADMIN_USERNAME)
+        and hmac.compare_digest(password, ADMIN_PASSWORD)
+    )
 
 def authenticate():
     """Sends a 401 response that enables basic auth"""

@@ -279,6 +279,12 @@ html, body {
     color: white;
 }
 
+.signup-error {
+    margin: 1rem 0 0;
+    color: #fff;
+    font-weight: 700;
+}
+
 .signup-thankyou .venmo-qr {
     display: block;
     margin: 0.5rem auto 0;
